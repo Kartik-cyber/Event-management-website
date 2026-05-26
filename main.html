@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventX — Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+</head>
+
+<body>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand" style="text-decoration:none">EventX</a>
+
+  <div class="nav-links">
+    <a href="#events">Events</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <div class="nav-user">
+    <span class="nav-user-name" id="userName"></span>
+    <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+
+  <div class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile nav drawer -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#events" onclick="document.getElementById('mobileNav').classList.remove('open')">🗓️ Events</a>
+  <a href="#gallery" onclick="document.getElementById('mobileNav').classList.remove('open')">🖼️ Gallery</a>
+  <a href="#contact" onclick="document.getElementById('mobileNav').classList.remove('open')">📩 Contact</a>
+  <a href="login.html" onclick="localStorage.removeItem('eventx_session')" style="color:#ff4d6d">🚪 Logout</a>
+</div>
+
+<!-- ══════════════ PAGE CONTENT ══════════════ -->
+<div class="page-content">
+
+  <!-- ── DASHBOARD HERO ── -->
+  <div class="dash-hero">
+    <div class="dash-hero-text">
+      <h1>Your Event <span>Dashboard</span></h1>
+      <p>Create, manage, and track all your events in one place.</p>
+    </div>
+    <div class="dash-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="statsTotal">0</div>
+        <div class="stat-label">Total Events</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statsUpcoming">0</div>
+        <div class="stat-label">Upcoming</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statsPast">0</div>
+        <div class="stat-label">Past</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ EVENTS SECTION ══════════════ -->
+  <section class="section" id="events">
+    <div class="section-header">
+      <h2 class="section-title">Upcoming Events</h2>
+      <button class="btn-primary" onclick="openCreateModal()">
+        <i class="fas fa-plus"></i> Create Event
+      </button>
+    </div>
+
+    <!-- Search, Filter, Sort bar -->
+    <div class="controls-bar" style="margin-bottom:20px">
+      <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input id="searchInput" type="text" placeholder="Search events by title, location, or category…">
+      </div>
+      <select class="sort-select" id="sortSelect">
+        <option value="date-asc">📅 Date: Earliest First</option>
+        <option value="date-desc">📅 Date: Latest First</option>
+        <option value="newest">🆕 Recently Added</option>
+        <option value="title-asc">🔤 Title A–Z</option>
+        <option value="title-desc">🔤 Title Z–A</option>
+      </select>
+    </div>
+
+    <!-- Category filter pills -->
+    <div class="filter-pills" id="filterPills"></div>
+
+    <!-- Events grid -->
+    <div class="events-grid" id="eventsGrid">
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ GALLERY SECTION ══════════════ -->
+  <section class="section" id="gallery" style="background:rgba(255,255,255,.02); border-top:1px solid rgba(255,255,255,.06);">
+    <div class="section-header">
+      <h2 class="section-title">Event Gallery</h2>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ WHY CHOOSE US ══════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Why Choose EventX</h2>
+    </div>
+    <div class="events-grid" style="gap:20px">
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;text-align:center;backdrop-filter:blur(12px)">
+        <div style="font-size:36px;margin-bottom:12px">🎯</div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Creative Design</h3>
+        <p style="font-size:13px;color:#888">Unique event concepts that leave a lasting impression on your guests.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;text-align:center;backdrop-filter:blur(12px)">
+        <div style="font-size:36px;margin-bottom:12px">⚡</div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Fast Planning</h3>
+        <p style="font-size:13px;color:#888">Quick setup and smooth execution — from idea to event in minutes.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;text-align:center;backdrop-filter:blur(12px)">
+        <div style="font-size:36px;margin-bottom:12px">💎</div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Premium Quality</h3>
+        <p style="font-size:13px;color:#888">Luxury-level event management experience at every price point.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;text-align:center;backdrop-filter:blur(12px)">
+        <div style="font-size:36px;margin-bottom:12px">📊</div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Smart Tracking</h3>
+        <p style="font-size:13px;color:#888">Real-time stats to keep you on top of every event you manage.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ CONTACT ══════════════ -->
+  <section class="section" id="contact" style="background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.06)">
+    <div class="section-header">
+      <h2 class="section-title">Contact Us</h2>
+    </div>
+    <div style="max-width:560px;margin:0 auto">
+      <form id="contactForm">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-control" placeholder="Full name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" placeholder="you@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-control" rows="4" placeholder="How can we help?" required style="resize:vertical"></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center">
+          <i class="fas fa-paper-plane"></i> Send Message
+        </button>
+      </form>
+    </div>
+  </section>
+
+</div><!-- /page-content -->
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer class="main-footer">
+  <p>© 2026 <span>EventX</span> — Designed by Bhagat Tewani &nbsp;|&nbsp; All events stored locally in your browser.</p>
+</footer>
+
+<!-- ════════════════════════════════════════════════
+  CREATE / EDIT EVENT MODAL
+════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Create Event</h2>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="eventForm" onsubmit="return false;">
+
+        <div class="form-group">
+          <label class="form-label" for="eventTitle">Event Title *</label>
+          <input id="eventTitle" type="text" class="form-control" placeholder="e.g. Annual Tech Summit 2026" required maxlength="100">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="eventDate">Date *</label>
+            <input id="eventDate" type="date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="eventTime">Time</label>
+            <input id="eventTime" type="time" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="eventLocation">Location</label>
+          <input id="eventLocation" type="text" class="form-control" placeholder="e.g. Grand Ballroom, Bhopal" maxlength="100">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="eventCategory">Category</label>
+          <select id="eventCategory" class="form-control" style="cursor:pointer">
+            <option value="Music">🎵 Music</option>
+            <option value="Tech">💻 Tech</option>
+            <option value="Business">💼 Business</option>
+            <option value="Art">🎨 Art</option>
+            <option value="Sports">⚽ Sports</option>
+            <option value="Education">📚 Education</option>
+            <option value="Food">🍕 Food</option>
+            <option value="Other">🎉 Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="eventDesc">Description</label>
+          <textarea id="eventDesc" class="form-control" rows="3" placeholder="Tell guests what to expect…" maxlength="500" style="resize:vertical"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Event Image</label>
+          <div class="img-preview-wrap" id="imgPreviewWrap">
+            <span style="display:flex;flex-direction:column;align-items:center;gap:6px;color:#555">
+              <i class="fas fa-image" style="font-size:28px"></i>
+              Click to upload image or use URL below
+            </span>
+          </div>
+          <!-- Hidden file input -->
+          <input type="file" id="eventImage" accept="image/*" style="display:none">
+          <p class="form-hint">Upload (max 3 MB) or paste an image URL:</p>
+          <input id="eventImageUrl" type="url" class="form-control" placeholder="https://example.com/image.jpg" style="margin-top:8px">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" form="eventForm">
+            <i class="fas fa-check"></i> Save Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+  DELETE CONFIRM DIALOG
+════════════════════════════════════════════════ -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <h3>Delete Event?</h3>
+    <p>This action cannot be undone. The event will be permanently removed.</p>
+    <div class="confirm-btns">
+      <button class="btn-secondary" id="confirmNo">Cancel</button>
+      <button class="btn-danger"    id="confirmYes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+  GALLERY LIGHTBOX
+════════════════════════════════════════════════ -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- ════════════════════════════════════════════════
+  TOAST CONTAINER
+════════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="main.js"></script>
+</body>
+</html>

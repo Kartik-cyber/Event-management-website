@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventX — Modern Events</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ── Reset ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --accent: #ff4d6d;
+  --bg: #0f0f0f;
+  --glass: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.12);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--bg);
+  color: #f0f0f0;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #181818; }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+/* ── NAVBAR ─────────────────────────────── */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 50px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 66px;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(18px);
+  z-index: 1000;
+  border-bottom: 1px solid var(--border);
+}
+nav h2 {
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.nav-links-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+nav a {
+  color: #ccc;
+  margin: 0 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color .3s;
+}
+nav a:hover { color: var(--accent); }
+.nav-cta {
+  padding: 9px 22px;
+  background: var(--accent);
+  color: #fff !important;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  transition: all .3s !important;
+  margin: 0 !important;
+}
+.nav-cta:hover {
+  background: #c9184a !important;
+  box-shadow: 0 4px 20px rgba(255,77,109,.4);
+  transform: translateY(-1px);
+}
+
+/* ── HERO ───────────────────────────────── */
+.hero {
+  height: 100vh;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,.3) 50%, rgba(15,15,15,1) 100%),
+    url('https://images.pexels.com/photos/21790478/pexels-photo-21790478.jpeg') center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 20px;
+}
+.hero-inner { max-width: 720px; }
+.hero h1 {
+  font-size: clamp(36px, 7vw, 72px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0,0,0,.5);
+  margin-bottom: 20px;
+}
+.hero h1 span { color: var(--accent); }
+.hero p {
+  font-size: clamp(15px, 2vw, 18px);
+  color: rgba(255,255,255,.75);
+  margin-bottom: 36px;
+  font-weight: 400;
+}
+.hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  padding: 14px 32px;
+  border: none;
+  border-radius: 30px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: all .3s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-fill {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 24px rgba(255,77,109,.4);
+}
+.btn-fill:hover {
+  background: #c9184a;
+  box-shadow: 0 8px 32px rgba(255,77,109,.55);
+  transform: translateY(-2px);
+}
+.btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255,255,255,.5);
+}
+.btn-outline:hover {
+  border-color: #fff;
+  background: rgba(255,255,255,.1);
+  transform: translateY(-2px);
+}
+
+/* ── SECTION COMMON ─────────────────────── */
+section {
+  padding: 80px 50px;
+}
+.section-title-wrap { text-align: center; margin-bottom: 48px; }
+.section-title-wrap h2 {
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.section-title-wrap h2 span { color: var(--accent); }
+.section-title-wrap p { color: #888; font-size: 15px; }
+
+/* ── GLASS CARD ─────────────────────────── */
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  transition: transform .35s, box-shadow .35s, border .35s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  border-color: rgba(255,77,109,.35);
+}
+
+/* ── EVENTS GRID ─────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 24px;
+}
+.grid img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 16px;
+}
+.card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.card p { font-size: 13px; color: #888; margin-bottom: 16px; }
+.card .btn { padding: 9px 20px; font-size: 12px; }
+
+/* ── FEATURES ──────────────────────────── */
+.feature-icon { font-size: 40px; margin-bottom: 14px; }
+.feature-card { text-align: center; }
+.feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.feature-card p  { font-size: 13px; color: #888; line-height: 1.6; }
+
+/* ── PRICING ────────────────────────────── */
+.pricing-card { text-align: center; position: relative; }
+.pricing-card.featured {
+  border-color: var(--accent);
+  background: linear-gradient(145deg, rgba(255,77,109,.15), rgba(255,255,255,.05));
+}
+.pricing-badge {
+  position: absolute;
+  top: -12px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 30px;
+  letter-spacing: .5px;
+}
+.pricing-price {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 12px 0;
+}
+.pricing-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.pricing-desc { font-size: 13px; color: #888; margin-bottom: 20px; }
+.pricing-features { list-style: none; margin-bottom: 24px; }
+.pricing-features li {
+  font-size: 13px;
+  color: #ccc;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.pricing-features li::before { content: '✓  '; color: var(--accent); font-weight: 700; }
+
+/* ── CONTACT ────────────────────────────── */
+.contact-wrap { max-width: 560px; margin: 0 auto; }
+.contact-wrap input,
+.contact-wrap textarea {
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: #f0f0f0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border .3s;
+  margin-bottom: 14px;
+}
+.contact-wrap input:focus,
+.contact-wrap textarea:focus { border-color: var(--accent); }
+.contact-wrap input::placeholder,
+.contact-wrap textarea::placeholder { color: #555; }
+.contact-wrap textarea { resize: vertical; }
+
+/* ── FOOTER ─────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 28px 20px;
+  background: #000;
+  border-top: 1px solid #1a1a1a;
+  color: #555;
+  font-size: 13px;
+}
+footer span { color: var(--accent); }
+
+/* ── SCROLL REVEAL ──────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  section { padding: 60px 20px; }
+  .nav-links-wrap .desktop-link { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <h2>EventX</h2>
+  <div class="nav-links-wrap">
+    <a href="#featured"  class="desktop-link">Events</a>
+    <a href="#features"  class="desktop-link">Why Us</a>
+    <a href="#pricing"   class="desktop-link">Pricing</a>
+    <a href="#contact"   class="desktop-link">Contact</a>
+    <a href="login.html" class="nav-cta" id="navAuthBtn">
+      <i class="fas fa-user"></i> Login / Sign Up
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Experience Events<br><span>Like Never Before</span></h1>
+    <p>Concerts &nbsp;·&nbsp; Weddings &nbsp;·&nbsp; Corporate &nbsp;·&nbsp; Parties<br>
+       Plan, manage, and celebrate — all in one place.</p>
+    <div class="hero-btns">
+      <a href="login.html" class="btn btn-fill" id="heroJoinBtn">
+        <i class="fas fa-rocket"></i> Get Started
+      </a>
+      <a href="#featured" class="btn btn-outline">
+        <i class="fas fa-calendar"></i> Browse Events
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURED EVENTS -->
+<section id="featured">
+  <div class="section-title-wrap reveal">
+    <h2>Featured <span>Events</span></h2>
+    <p>Discover hand-picked events happening near you</p>
+  </div>
+  <div class="grid reveal">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=600&q=80" alt="Music Festival" loading="lazy">
+      <h3>🎵 Music Festival</h3>
+      <p>Live DJs, laser shows & unforgettable vibes under the stars.</p>
+      <a href="login.html" class="btn btn-fill">Join Now</a>
+    </div>
+    <div class="card">
+      <img src="image event.png" alt="Thought Leadership" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80'">
+      <h3>💡 Thought Leadership</h3>
+      <p>Royal & knowledge-packed event for visionaries and innovators.</p>
+      <a href="login.html" class="btn btn-fill">View</a>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1503428593586-e225b39bddfe?w=600&q=80" alt="Business Meetup" loading="lazy">
+      <h3>💼 Business Meetup</h3>
+      <p>Expand your network with top entrepreneurs and investors.</p>
+      <a href="login.html" class="btn btn-fill">Register</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.06)">
+  <div class="section-title-wrap reveal">
+    <h2>Why Choose <span>EventX</span></h2>
+    <p>Everything you need to create unforgettable experiences</p>
+  </div>
+  <div class="grid reveal">
+    <div class="card feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Creative Design</h3>
+      <p>Unique event concepts crafted to leave a lasting impression on every guest.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Fast Planning</h3>
+      <p>Quick setup and seamless execution — from idea to live event in minutes.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">💎</div>
+      <h3>Premium Quality</h3>
+      <p>Luxury-level event management that fits every budget and occasion.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Smart Dashboard</h3>
+      <p>Track upcoming events, gallery, stats, and more — all in one dashboard.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Private & Secure</h3>
+      <p>Your events are stored locally and privately — no server, no worries.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="feature-icon">📱</div>
+      <h3>Mobile Friendly</h3>
+      <p>Responsive design that works beautifully across all devices and screens.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-title-wrap reveal">
+    <h2>Simple <span>Pricing</span></h2>
+    <p>Choose the plan that fits your event scale</p>
+  </div>
+  <div class="grid reveal" style="max-width:900px;margin:0 auto">
+
+    <div class="card pricing-card">
+      <div class="pricing-name">Basic</div>
+      <div class="pricing-price">₹20K</div>
+      <div class="pricing-desc">Perfect for small gatherings</div>
+      <ul class="pricing-features">
+        <li>Up to 50 guests</li>
+        <li>Basic decor</li>
+        <li>3 hour coverage</li>
+        <li>Email support</li>
+      </ul>
+      <a href="login.html" class="btn btn-outline">Get Started</a>
+    </div>
+
+    <div class="card pricing-card featured">
+      <div class="pricing-badge">⭐ POPULAR</div>
+      <div class="pricing-name">Standard</div>
+      <div class="pricing-price">₹60K</div>
+      <div class="pricing-desc">Great for medium events</div>
+      <ul class="pricing-features">
+        <li>Up to 200 guests</li>
+        <li>Premium decor</li>
+        <li>6 hour coverage</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="login.html" class="btn btn-fill">Get Started</a>
+    </div>
+
+    <div class="card pricing-card">
+      <div class="pricing-name">Premium</div>
+      <div class="pricing-price">₹1.5L</div>
+      <div class="pricing-desc">Full luxury experience</div>
+      <ul class="pricing-features">
+        <li>Unlimited guests</li>
+        <li>Luxury decor</li>
+        <li>Full day coverage</li>
+        <li>24/7 dedicated support</li>
+      </ul>
+      <a href="login.html" class="btn btn-outline">Get Started</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.06)">
+  <div class="section-title-wrap reveal">
+    <h2>Contact <span>Us</span></h2>
+    <p>We'd love to hear from you — reach out anytime</p>
+  </div>
+  <div class="contact-wrap reveal">
+    <form onsubmit="handleContact(event)">
+      <input type="text"  placeholder="Your Name"     required>
+      <input type="email" placeholder="Email Address" required>
+      <textarea rows="4"  placeholder="Your Message" required></textarea>
+      <button type="submit" class="btn btn-fill" style="width:100%;justify-content:center">
+        <i class="fas fa-paper-plane"></i> Send Message
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>EventX</span> — Designed by Bhagat Tewani</p>
+</footer>
+
+<script>
+// ── Session-aware navbar ──
+(function () {
+  const session = JSON.parse(localStorage.getItem('eventx_session') || 'null');
+  const navBtn  = document.getElementById('navAuthBtn');
+  const heroBtn = document.getElementById('heroJoinBtn');
+
+  if (session && session.loggedIn) {
+    navBtn.href        = 'main.html';
+    navBtn.innerHTML   = '<i class="fas fa-th-large"></i> Dashboard';
+    heroBtn.href       = 'main.html';
+    heroBtn.innerHTML  = '<i class="fas fa-rocket"></i> Go to Dashboard';
+    // Update all card buttons
+    document.querySelectorAll('.card .btn').forEach(b => {
+      b.href = 'main.html';
+    });
+    document.querySelectorAll('.pricing-card .btn').forEach(b => {
+      b.href = 'main.html';
+    });
+  }
+})();
+
+// ── Contact form ──
+function handleContact(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
+  btn.style.background = '#11998e';
+  setTimeout(() => {
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+    btn.style.background = '';
+    e.target.reset();
+  }, 3000);
+}
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
